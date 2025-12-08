@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
+	<classpathentry excluding="vn/vku/classroomcontrol/common/util/|vn/vku/classroomcontrol/server/model/" kind="src" path="src"/>
+	<classpathentry kind="src" path="src/vn/vku/classroomcontrol/common/util"/>
+	<classpathentry kind="src" path="src/vn/vku/classroomcontrol/server/model"/>
+	<classpathentry kind="output" path="bin"/>
+</classpath>

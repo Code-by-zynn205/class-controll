@@ -12,4 +12,6 @@ public interface RemoteClient extends Remote {
     void showMessage(String msg) throws RemoteException;
 
     void shutdown() throws RemoteException;
+    
+    void receiveChat(String from, String msg) throws RemoteException;
 }

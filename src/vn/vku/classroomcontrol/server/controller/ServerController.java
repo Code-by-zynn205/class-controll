@@ -130,4 +130,11 @@ public class ServerController extends UnicastRemoteObject implements RemoteServe
     public synchronized List<ClientInfo> getClientListForUI() {
         return new ArrayList<>(clientInfos.values());
     }
+
+
+	@Override
+	public void sendMessageFromClient(String clientId, String msg) throws RemoteException {
+		// TODO Auto-generated method stub
+		
+	}
 }

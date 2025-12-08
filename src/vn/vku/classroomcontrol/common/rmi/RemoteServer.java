@@ -31,4 +31,6 @@ public interface RemoteServer extends Remote {
     void sendMessageToClient(String clientId, String message) throws RemoteException;
 
     void shutdownClient(String clientId) throws RemoteException;
+    
+    void sendMessageFromClient(String clientId, String msg) throws RemoteException;
 }
