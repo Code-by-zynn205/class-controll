@@ -1,8 +1,12 @@
 package vn.vku.classroomcontrol.client;
 
 import vn.vku.classroomcontrol.common.rmi.RemoteServer;
+
+import javax.swing.*;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
+import java.util.Timer;
+import java.util.TimerTask;
 
 public class ClientController {
 
@@ -18,13 +22,13 @@ public class ClientController {
 
     private final ClientUI ui;
 
+    // ===== Heartbeat (chạy nền) =====
+    private Timer pingTimer;
+    private volatile boolean connected = false; // chặn gọi serverDown nhiều lần
+
     public interface ClientUI {
         void onConnected();
         void onDisconnected();
-
-        // ⭐ Thay vì lock ngay → dùng yêu cầu
-        void onLockRequest();
-        void onUnlockRequest();
 
         void onLock();
         void onUnlock();
@@ -32,6 +36,7 @@ public class ClientController {
         void onShowPopup(String msg);
         void onShutdown();
         void onReceiveChat(String from, String msg);
+        
     }
 
     public ClientController(String host, int port, String name, ClientUI ui) {
@@ -41,57 +46,176 @@ public class ClientController {
         this.ui = ui;
     }
 
-    public boolean connect(String clientId, String studentName) {
-        try {
-            this.clientId = clientId;
-            this.studentName = studentName;
+    // ================= CONNECT =================
+public synchronized boolean connect(String clientId, String studentName) {
+    try {
+        this.clientId = clientId;
+        this.studentName = studentName;
 
-            Registry registry = LocateRegistry.getRegistry(serverHost, serverPort);
-            serverStub = (RemoteServer) registry.lookup(serverName);
+        Registry registry = LocateRegistry.getRegistry(serverHost, serverPort);
+        serverStub = (RemoteServer) registry.lookup(serverName);
 
-            clientStub = new RemoteClientImpl(this);
+        // export client stub (callback)
+        clientStub = new RemoteClientImpl(this);
 
-            serverStub.registerClient(clientId, studentName, clientStub);
+        serverStub.registerClient(clientId, studentName, clientStub);
 
+        connected = true;
+
+        SwingUtilities.invokeLater(() -> {
             ui.onConnected();
-
             if (ui instanceof ClientMainFrame frame) {
                 frame.updateTitle(studentName, clientId);
             }
+        });
 
-            return true;
-        } catch (Exception e) {
+        startPing();
+        return true;
+
+    } catch (java.rmi.RemoteException ex) {
+        connected = false;
+        stopPing();
+        serverStub = null;
+
+        SwingUtilities.invokeLater(() -> {
+            JOptionPane.showMessageDialog(
+                    null,
+                    ex.getMessage(),
+                    "Không thể kết nối",
+                    JOptionPane.ERROR_MESSAGE
+            );
             ui.onDisconnected();
-            e.printStackTrace();
-            return false;
-        }
+        });
+        return false;
+
+    } catch (Exception e) {
+        connected = false;
+        stopPing();
+        serverStub = null;
+
+        SwingUtilities.invokeLater(() -> {
+            JOptionPane.showMessageDialog(
+                    null,
+                    "Không thể kết nối đến server!\n" + e.getMessage(),
+                    "Lỗi kết nối",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            ui.onDisconnected();
+        });
+        e.printStackTrace();
+        return false;
+    }
+}
+
+    // ================= DISCONNECT (logout) =================
+    public synchronized void disconnect() {
+        connected = false;
+        stopPing();
+        disconnectFromServerSafely();
+        serverStub = null;
+
+        SwingUtilities.invokeLater(ui::onDisconnected);
     }
 
-    public void disconnect() {
+    private void disconnectFromServerSafely() {
         try {
-            if (serverStub != null)
+            if (serverStub != null && clientId != null) {
                 serverStub.unregisterClient(clientId);
+            }
         } catch (Exception ignored) {}
-
-        ui.onDisconnected();
     }
 
+    // ================= SEND CHAT TO TEACHER =================
     public void sendMessageToTeacher(String msg) {
         try {
-            if (serverStub != null) {
-                serverStub.sendMessageFromClient(clientId, msg);
+            RemoteServer s = serverStub; // local snapshot
+            if (s != null && clientId != null) {
+                s.sendMessageFromClient(clientId, msg);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            onServerDown();
         }
     }
 
-    // ------------- HANDLER từ RemoteClientImpl ----------------
-    // ⭐ đổi thành yêu cầu có xác nhận
-    public void onLockCommand()     { ui.onLockRequest(); }
-    public void onUnlockCommand()   { ui.onUnlockRequest(); }
+    // ================= HEARTBEAT =================
+    private synchronized void startPing() {
+        stopPing();
 
-    public void onShowMessage(String msg) { ui.onShowPopup(msg); }
-    public void onShutdownCommand() { ui.onShutdown(); }
-    public void onChatFromTeacher(String from, String msg) { ui.onReceiveChat(from, msg); }
+        pingTimer = new Timer("ping-timer", true);
+        pingTimer.scheduleAtFixedRate(new TimerTask() {
+            @Override
+            public void run() {
+                try {
+                    RemoteServer s = serverStub; // snapshot
+                    if (s != null) s.ping();
+                } catch (Exception ex) {
+                    onServerDown();
+                }
+            }
+        }, 2000, 2000);
+    }
+
+    private synchronized void stopPing() {
+        if (pingTimer != null) {
+            pingTimer.cancel();
+            pingTimer = null;
+        }
+    }
+
+    private void onServerDown() {
+        // chặn gọi nhiều lần
+        if (!connected) return;
+        connected = false;
+
+        stopPing();
+        serverStub = null;
+
+        SwingUtilities.invokeLater(() -> {
+            ui.onShowPopup("⚠ Server đã tắt hoặc mất kết nối!");
+            ui.onDisconnected();
+
+            // nếu muốn tự thoát:
+            // System.exit(0);
+        });
+    }
+
+    // ================= HANDLER từ RemoteClientImpl =================
+    // NOTE: RemoteClientImpl đã invokeLater rồi thì ở đây cũng ok,
+    // nhưng mình vẫn bọc EDT để chắc chắn.
+
+    public void onLockCommand() {
+        SwingUtilities.invokeLater(ui::onLock);
+    }
+
+    public void onUnlockCommand() {
+        SwingUtilities.invokeLater(ui::onUnlock);
+    }
+
+    public void onShowMessage(String msg) {
+        SwingUtilities.invokeLater(() -> ui.onShowPopup(msg));
+    }
+
+    public void onShutdownCommand() {
+        SwingUtilities.invokeLater(() -> {
+            try {
+                ui.onShutdown();
+            } finally {
+                connected = false;
+                stopPing();
+                disconnectFromServerSafely();
+                System.exit(0);
+            }
+        });
+    }
+
+   public void onChatFromTeacher(String from, String msg) {
+    System.out.println("✅ [ClientController] onChatFromTeacher() FROM=" + from + " MSG=" + msg);
+
+    SwingUtilities.invokeLater(() -> {
+        System.out.println("✅ [EDT] calling ui.onReceiveChat()");
+        ui.onReceiveChat(from, msg);
+    });
+}
+
+
 }
