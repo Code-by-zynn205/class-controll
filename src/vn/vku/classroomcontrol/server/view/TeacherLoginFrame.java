@@ -1,15 +1,12 @@
 package vn.vku.classroomcontrol.server.view;
 
+import vn.vku.classroomcontrol.server.auth.TeacherAuthService;
 import vn.vku.classroomcontrol.server.controller.ServerController;
 
 import javax.swing.*;
 import java.awt.*;
 
 public class TeacherLoginFrame extends JFrame {
-
-    // ✅ demo account (bạn đổi tùy ý)
-    private static final String USER = "teacher";
-    private static final String PASS = "123";
 
     private final ServerController controller;
 
@@ -88,7 +85,6 @@ public class TeacherLoginFrame extends JFrame {
 
         root.add(panel);
 
-        // ✅ focus cho tiện
         SwingUtilities.invokeLater(() -> tfUser.requestFocusInWindow());
     }
 
@@ -96,8 +92,31 @@ public class TeacherLoginFrame extends JFrame {
         String u = tfUser.getText().trim();
         String p = new String(tfPass.getPassword());
 
-        if (USER.equals(u) && PASS.equals(p)) {
+        if (u.isEmpty() || p.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Vui lòng nhập tài khoản và mật khẩu!",
+                    "Thiếu thông tin",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        // ✅ check file tồn tại chưa
+        if (!TeacherAuthService.fileExists()) {
+            JOptionPane.showMessageDialog(this,
+                    "Không tìm thấy file teacher_accounts.txt\n" +
+                            "Đường dẫn: " + TeacherAuthService.getFilePath() + "\n\n" +
+                            "Bạn tạo file ở root project (cùng cấp src).",
+                    "Thiếu file tài khoản",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        // ✅ login từ file
+        String fullName = TeacherAuthService.loginReturnName(u, p);
+
+        if (fullName != null) {
             ServerMainFrame main = new ServerMainFrame(controller);
+            main.setLoggedIn(true); // ✅ mở khóa chức năng
 
             // ✅ callback logout: main logout -> quay lại login
             main.setOnLogout(() -> {
@@ -107,15 +126,19 @@ public class TeacherLoginFrame extends JFrame {
                 tfUser.requestFocusInWindow();
             });
 
+            JOptionPane.showMessageDialog(this,
+                    "✅ Xin chào " + fullName,
+                    "Login thành công",
+                    JOptionPane.INFORMATION_MESSAGE);
+
             this.setVisible(false);
             main.setVisible(true);
+
         } else {
-            JOptionPane.showMessageDialog(
-                    this,
+            JOptionPane.showMessageDialog(this,
                     "Sai tài khoản hoặc mật khẩu!",
                     "Login failed",
-                    JOptionPane.ERROR_MESSAGE
-            );
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 }

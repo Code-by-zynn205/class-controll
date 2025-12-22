@@ -1,0 +1,4 @@
+teacher|123|Nguyễn Văn A
+teacher1|123456|Trần Thị B
+admin|admin123|Lê Hoàng C
+gv_it|it2024|Phạm Minh D
