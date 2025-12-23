@@ -36,7 +36,9 @@ public class ClientController {
         void onShowPopup(String msg);
         void onShutdown();
         void onReceiveChat(String from, String msg);
-        
+
+        // ✅ NEW: nhận đề thi từ giáo viên (json string)
+        void onReceiveExam(String quizJson);
     }
 
     public ClientController(String host, int port, String name, ClientUI ui) {
@@ -47,65 +49,65 @@ public class ClientController {
     }
 
     // ================= CONNECT =================
-public synchronized boolean connect(String clientId, String studentName) {
-    try {
-        this.clientId = clientId;
-        this.studentName = studentName;
+    public synchronized boolean connect(String clientId, String studentName) {
+        try {
+            this.clientId = clientId;
+            this.studentName = studentName;
 
-        Registry registry = LocateRegistry.getRegistry(serverHost, serverPort);
-        serverStub = (RemoteServer) registry.lookup(serverName);
+            Registry registry = LocateRegistry.getRegistry(serverHost, serverPort);
+            serverStub = (RemoteServer) registry.lookup(serverName);
 
-        // export client stub (callback)
-        clientStub = new RemoteClientImpl(this);
+            // export client stub (callback)
+            clientStub = new RemoteClientImpl(this);
 
-        serverStub.registerClient(clientId, studentName, clientStub);
+            serverStub.registerClient(clientId, studentName, clientStub);
 
-        connected = true;
+            connected = true;
 
-        SwingUtilities.invokeLater(() -> {
-            ui.onConnected();
-            if (ui instanceof ClientMainFrame frame) {
-                frame.updateTitle(studentName, clientId);
-            }
-        });
+            SwingUtilities.invokeLater(() -> {
+                ui.onConnected();
+                if (ui instanceof ClientMainFrame frame) {
+                    frame.updateTitle(studentName, clientId);
+                }
+            });
 
-        startPing();
-        return true;
+            startPing();
+            return true;
 
-    } catch (java.rmi.RemoteException ex) {
-        connected = false;
-        stopPing();
-        serverStub = null;
+        } catch (java.rmi.RemoteException ex) {
+            connected = false;
+            stopPing();
+            serverStub = null;
 
-        SwingUtilities.invokeLater(() -> {
-            JOptionPane.showMessageDialog(
-                    null,
-                    ex.getMessage(),
-                    "Không thể kết nối",
-                    JOptionPane.ERROR_MESSAGE
-            );
-            ui.onDisconnected();
-        });
-        return false;
+            SwingUtilities.invokeLater(() -> {
+                JOptionPane.showMessageDialog(
+                        null,
+                        ex.getMessage(),
+                        "Không thể kết nối",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                ui.onDisconnected();
+            });
+            return false;
 
-    } catch (Exception e) {
-        connected = false;
-        stopPing();
-        serverStub = null;
+        } catch (Exception e) {
+            connected = false;
+            stopPing();
+            serverStub = null;
 
-        SwingUtilities.invokeLater(() -> {
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Không thể kết nối đến server!\n" + e.getMessage(),
-                    "Lỗi kết nối",
-                    JOptionPane.ERROR_MESSAGE
-            );
-            ui.onDisconnected();
-        });
-        e.printStackTrace();
-        return false;
+            SwingUtilities.invokeLater(() -> {
+                JOptionPane.showMessageDialog(
+                        null,
+                        "Không thể kết nối đến server!\n" + e.getMessage(),
+                        "Lỗi kết nối",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                ui.onDisconnected();
+            });
+            e.printStackTrace();
+            return false;
+        }
     }
-}
 
     // ================= DISCONNECT (logout) =================
     public synchronized void disconnect() {
@@ -173,15 +175,10 @@ public synchronized boolean connect(String clientId, String studentName) {
         SwingUtilities.invokeLater(() -> {
             ui.onShowPopup("⚠ Server đã tắt hoặc mất kết nối!");
             ui.onDisconnected();
-
-            // nếu muốn tự thoát:
-            // System.exit(0);
         });
     }
 
     // ================= HANDLER từ RemoteClientImpl =================
-    // NOTE: RemoteClientImpl đã invokeLater rồi thì ở đây cũng ok,
-    // nhưng mình vẫn bọc EDT để chắc chắn.
 
     public void onLockCommand() {
         SwingUtilities.invokeLater(ui::onLock);
@@ -208,14 +205,18 @@ public synchronized boolean connect(String clientId, String studentName) {
         });
     }
 
-   public void onChatFromTeacher(String from, String msg) {
-    System.out.println("✅ [ClientController] onChatFromTeacher() FROM=" + from + " MSG=" + msg);
+    public void onChatFromTeacher(String from, String msg) {
+        System.out.println("✅ [ClientController] onChatFromTeacher() FROM=" + from + " MSG=" + msg);
 
-    SwingUtilities.invokeLater(() -> {
-        System.out.println("✅ [EDT] calling ui.onReceiveChat()");
-        ui.onReceiveChat(from, msg);
-    });
-}
+        SwingUtilities.invokeLater(() -> {
+            System.out.println("✅ [EDT] calling ui.onReceiveChat()");
+            ui.onReceiveChat(from, msg);
+        });
+    }
 
-
+    // ✅ NEW: handler nhận đề thi (json) từ server
+    public void onReceiveExam(String quizJson) {
+        System.out.println("✅ [ClientController] onReceiveExam() LEN=" + (quizJson == null ? 0 : quizJson.length()));
+        SwingUtilities.invokeLater(() -> ui.onReceiveExam(quizJson));
+    }
 }

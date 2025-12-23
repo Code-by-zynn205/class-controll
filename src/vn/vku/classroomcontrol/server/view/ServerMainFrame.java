@@ -1,53 +1,55 @@
 package vn.vku.classroomcontrol.server.view;
 
+import vn.vku.classroomcontrol.server.ai.GeminiQuizService;
 import vn.vku.classroomcontrol.server.controller.ServerController;
 
 import javax.swing.*;
 import java.awt.*;
-import java.nio.file.Path;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.function.Consumer;
 
 public class ServerMainFrame extends JFrame {
 
     private final ServerController controller;
 
-    // UI status
     private JLabel lblAllowedInfo;
     private JLabel lblLoginInfo;
 
-    // ✅ Login state
     private boolean loggedIn = false;
-
-    // ✅ callback logout để quay lại Login Frame
     private Runnable onLogout;
 
-    // ✅ giữ reference các nút để enable/disable
+    private String teacherName = "Teacher";
+
+    // Buttons
     private JButton btnManage;
     private JButton btnImport;
     private JButton btnLockAll;
     private JButton btnUnlockAll;
     private JButton btnSendAll;
-    private JButton btnLogin;
+    private JButton btnGenQuiz;
+    private JButton btnBrowseQuizzes;
     private JButton btnLogout;
 
     public ServerMainFrame(ServerController controller) {
         super("Classroom Control - Server");
         this.controller = controller;
         initUI();
-
-        // ✅ mặc định: CHƯA login => khóa chức năng
         setLoggedIn(false);
     }
 
-    // ✅ TeacherLoginFrame sẽ set callback này
     public void setOnLogout(Runnable onLogout) {
         this.onLogout = onLogout;
     }
 
-    /** ✅ Gọi hàm này sau khi login success / logout */
+    public void setTeacherName(String name) {
+        if (name != null && !name.isBlank()) this.teacherName = name.trim();
+    }
+
     public void setLoggedIn(boolean value) {
         this.loggedIn = value;
-
         boolean enable = loggedIn;
 
         if (btnManage != null) btnManage.setEnabled(enable);
@@ -55,15 +57,15 @@ public class ServerMainFrame extends JFrame {
         if (btnLockAll != null) btnLockAll.setEnabled(enable);
         if (btnUnlockAll != null) btnUnlockAll.setEnabled(enable);
         if (btnSendAll != null) btnSendAll.setEnabled(enable);
-
-        if (btnLogin != null) btnLogin.setEnabled(!enable);
+        if (btnGenQuiz != null) btnGenQuiz.setEnabled(enable);
+        if (btnBrowseQuizzes != null) btnBrowseQuizzes.setEnabled(enable);
         if (btnLogout != null) btnLogout.setEnabled(enable);
 
         if (lblLoginInfo != null) {
-            lblLoginInfo.setText(enable ? "Teacher: ✅ Logged in" : "Teacher: 🔒 Locked (login required)");
+            lblLoginInfo.setText(enable ? ("Teacher: ✅ " + teacherName) : "Teacher: 🔒 Locked (login required)");
         }
 
-        setTitle(enable ? "Classroom Control - Server (Teacher)" : "Classroom Control - Server (LOCKED)");
+        setTitle(enable ? ("Classroom Control - Server (" + teacherName + ")") : "Classroom Control - Server (LOCKED)");
     }
 
     private void initUI() {
@@ -82,7 +84,7 @@ public class ServerMainFrame extends JFrame {
         root.setBackground(bg);
         setContentPane(root);
 
-        // ===== TOP BAR =====
+        // TOP BAR
         JPanel topBar = new JPanel(new BorderLayout());
         topBar.setBackground(topBarBg);
         topBar.setBorder(BorderFactory.createEmptyBorder(8, 15, 8, 15));
@@ -112,7 +114,7 @@ public class ServerMainFrame extends JFrame {
         topBar.add(leftTop, BorderLayout.WEST);
         root.add(topBar, BorderLayout.NORTH);
 
-        // ===== CENTER =====
+        // CENTER
         JPanel centerPanel = new JPanel(new BorderLayout());
         centerPanel.setBackground(bg);
 
@@ -134,7 +136,7 @@ public class ServerMainFrame extends JFrame {
 
         centerPanel.add(addressPanel, BorderLayout.NORTH);
 
-        // ===== CARDS =====
+        // CARDS (2x4 = 8 ô)
         JPanel cardsPanel = new JPanel(new GridLayout(2, 4, 15, 15));
         cardsPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 20, 20));
         cardsPanel.setBackground(bg);
@@ -198,10 +200,7 @@ public class ServerMainFrame extends JFrame {
                 cardBg,
                 () -> {
                     if (!loggedIn) { showError("Bạn phải đăng nhập giáo viên trước!"); return; }
-
-                    String msg = JOptionPane.showInputDialog(
-                            this, "Nhập nội dung tin nhắn:", "Gửi tin nhắn"
-                    );
+                    String msg = JOptionPane.showInputDialog(this, "Nhập nội dung tin nhắn:", "Gửi tin nhắn");
                     if (msg != null && !msg.trim().isEmpty()) {
                         try { controller.sendMessageToAll(msg.trim()); }
                         catch (Exception ex) { ex.printStackTrace(); showError("Không thể gửi tin nhắn"); }
@@ -210,17 +209,51 @@ public class ServerMainFrame extends JFrame {
                 b -> btnSendAll = b
         );
 
-        JPanel cardLogin = createActionCard(
-                "Login",
-                "Đăng nhập giáo viên để mở khóa chức năng.",
+        JPanel cardGenQuiz = createActionCard(
+                "Tạo đề thi (AI)",
+                "Chọn file bài học (.txt) → AI tạo 20 câu JSON.",
                 cardBg,
-                this::showTeacherLoginDialog,
-                b -> btnLogin = b
+                () -> {
+                    if (!loggedIn) { showError("Bạn phải đăng nhập giáo viên trước!"); return; }
+                    generateQuizByAI();
+                },
+                b -> btnGenQuiz = b
+        );
+
+        // ✅ SỬA Ở ĐÂY: mở QuizBrowserDialog có callback gửi đề
+        JPanel cardBrowseQuiz = createActionCard(
+                "Xem các đề đã tạo",
+                "Xem danh sách đề và hiển thị dạng trắc nghiệm + nút THI.",
+                cardBg,
+                () -> {
+                    if (!loggedIn) { showError("Bạn phải đăng nhập giáo viên trước!"); return; }
+
+                    QuizBrowserDialog dlg = new QuizBrowserDialog(
+                            this,
+                            Paths.get("generated_quizzes"),
+                            quizJson -> {
+                                try {
+                                    controller.sendExamToAll(quizJson); // ✅ bạn phải có method này
+                                    JOptionPane.showMessageDialog(
+                                            this,
+                                            "✅ Đã gửi đề thi đến tất cả client!",
+                                            "OK",
+                                            JOptionPane.INFORMATION_MESSAGE
+                                    );
+                                } catch (Exception ex) {
+                                    ex.printStackTrace();
+                                    showError("Không thể gửi đề thi: " + ex.getMessage());
+                                }
+                            }
+                    );
+                    dlg.setVisible(true);
+                },
+                b -> btnBrowseQuizzes = b
         );
 
         JPanel cardLogout = createActionCard(
                 "Logout",
-                "Đăng xuất (khóa lại toàn bộ chức năng).",
+                "Đăng xuất và quay lại màn hình login.",
                 cardBg,
                 this::doLogout,
                 b -> btnLogout = b
@@ -231,9 +264,9 @@ public class ServerMainFrame extends JFrame {
         cardsPanel.add(cardLock);
         cardsPanel.add(cardUnlock);
         cardsPanel.add(cardMsg);
-        cardsPanel.add(cardLogin);
+        cardsPanel.add(cardGenQuiz);
+        cardsPanel.add(cardBrowseQuiz);
         cardsPanel.add(cardLogout);
-        cardsPanel.add(createEmptyCard(bg)); // filler
 
         centerPanel.add(cardsPanel, BorderLayout.CENTER);
         root.add(centerPanel, BorderLayout.CENTER);
@@ -241,65 +274,69 @@ public class ServerMainFrame extends JFrame {
         refreshAllowedInfoSafe();
     }
 
-    private JPanel createEmptyCard(Color bg) {
-        JPanel p = new JPanel();
-        p.setOpaque(true);
-        p.setBackground(bg);
-        return p;
+    // ===== AI QUIZ =====
+    private void generateQuizByAI() {
+        JFileChooser fc = new JFileChooser();
+        fc.setDialogTitle("Chọn file bài học (.txt)");
+        int r = fc.showOpenDialog(this);
+        if (r != JFileChooser.APPROVE_OPTION) return;
+
+        Path lessonFile = fc.getSelectedFile().toPath();
+
+        SwingWorker<Path, Void> worker = new SwingWorker<>() {
+            @Override
+            protected Path doInBackground() throws Exception {
+                setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+
+                String lessonText = Files.readString(lessonFile, StandardCharsets.UTF_8);
+                String quizJson = GeminiQuizService.generateQuizJson(lessonText);
+
+                Path outDir = Paths.get("generated_quizzes");
+                Files.createDirectories(outDir);
+
+                String ts = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
+                Path outFile = outDir.resolve("quiz_" + ts + ".json");
+
+                Files.writeString(outFile, quizJson, StandardCharsets.UTF_8);
+                return outFile;
+            }
+
+            @Override
+            protected void done() {
+                setCursor(Cursor.getDefaultCursor());
+                try {
+                    Path out = get();
+                    JOptionPane.showMessageDialog(
+                            ServerMainFrame.this,
+                            "✅ Tạo đề thi thành công!\n" +
+                                    "File: " + out.toAbsolutePath(),
+                            "OK",
+                            JOptionPane.INFORMATION_MESSAGE
+                    );
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                    showError("Tạo đề thi thất bại: " + ex.getMessage());
+                }
+            }
+        };
+
+        worker.execute();
     }
 
-    // ================= LOGIN / LOGOUT =================
-
-    private void showTeacherLoginDialog() {
-        final String USER = "teacher";
-        final String PASS = "123";
-
-        JTextField tfUser = new JTextField();
-        JPasswordField tfPass = new JPasswordField();
-
-        JPanel p = new JPanel(new GridLayout(2, 2, 8, 8));
-        p.add(new JLabel("Tài khoản:"));
-        p.add(tfUser);
-        p.add(new JLabel("Mật khẩu:"));
-        p.add(tfPass);
-
-        int r = JOptionPane.showConfirmDialog(
-                this, p, "Teacher Login",
-                JOptionPane.OK_CANCEL_OPTION,
-                JOptionPane.PLAIN_MESSAGE
-        );
-        if (r != JOptionPane.OK_OPTION) return;
-
-        String u = tfUser.getText().trim();
-        String pw = new String(tfPass.getPassword());
-
-        if (USER.equals(u) && PASS.equals(pw)) {
-            setLoggedIn(true);
-            JOptionPane.showMessageDialog(this, "✅ Login thành công!", "OK", JOptionPane.INFORMATION_MESSAGE);
-        } else {
-            JOptionPane.showMessageDialog(this, "❌ Sai tài khoản hoặc mật khẩu!", "Fail", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
+    // ===== LOGOUT =====
     private void doLogout() {
         if (!loggedIn) return;
 
-        int c = JOptionPane.showConfirmDialog(
-                this,
-                "Bạn muốn đăng xuất?",
-                "Logout",
-                JOptionPane.YES_NO_OPTION
-        );
+        int c = JOptionPane.showConfirmDialog(this, "Bạn muốn đăng xuất?", "Logout", JOptionPane.YES_NO_OPTION);
         if (c != JOptionPane.YES_OPTION) return;
 
         setLoggedIn(false);
 
-        // ✅ gọi callback để quay lại TeacherLoginFrame
         if (onLogout != null) onLogout.run();
+        else dispose();
     }
 
-    // ================= IMPORT IDS =================
-
+    // ===== IMPORT IDS =====
     private void importAllowedIds() {
         JFileChooser fc = new JFileChooser();
         fc.setDialogTitle("Chọn file danh sách ID sinh viên (.txt/.csv)");
@@ -310,18 +347,14 @@ public class ServerMainFrame extends JFrame {
         try {
             Path file = fc.getSelectedFile().toPath();
             int count = controller.loadAllowedIdsFromFile(file);
-
             lblAllowedInfo.setText("Allowed IDs: ✅ " + count + " ID");
 
             JOptionPane.showMessageDialog(
                     this,
-                    "✅ Import danh sách ID thành công!\n" +
-                            "File: " + file.getFileName() + "\n" +
-                            "Số lượng: " + count,
+                    "✅ Import danh sách ID thành công!\nFile: " + file.getFileName() + "\nSố lượng: " + count,
                     "OK",
                     JOptionPane.INFORMATION_MESSAGE
             );
-
         } catch (Exception ex) {
             ex.printStackTrace();
             showError("Import thất bại: " + ex.getMessage());
@@ -336,8 +369,7 @@ public class ServerMainFrame extends JFrame {
         } catch (Exception ignored) { }
     }
 
-    // ================= UI HELPERS =================
-
+    // ===== UI helpers =====
     private JPanel createCard(String title, String desc, Color bg) {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBackground(bg);
@@ -347,12 +379,11 @@ public class ServerMainFrame extends JFrame {
         lblTitle.setForeground(Color.WHITE);
         lblTitle.setFont(lblTitle.getFont().deriveFont(Font.BOLD, 16f));
 
-        JLabel lblDesc = new JLabel("<html><body style='width: 180px'>" + desc + "</body></html>");
+        JLabel lblDesc = new JLabel("<html><body style='width: 190px'>" + desc + "</body></html>");
         lblDesc.setForeground(new Color(200, 200, 200));
 
         panel.add(lblTitle, BorderLayout.NORTH);
         panel.add(lblDesc, BorderLayout.CENTER);
-
         return panel;
     }
 

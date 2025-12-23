@@ -1,0 +1,28 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Current File",
+      "request": "launch",
+      "mainClass": "${file}"
+    },
+    {
+      "type": "java",
+      "name": "ClientApp",
+      "request": "launch",
+      "mainClass": "vn.vku.classroomcontrol.client.ClientApp",
+      "projectName": "class-controll"
+    },
+    {
+      "type": "java",
+      "name": "Run ServerApp (Gemini)",
+      "request": "launch",
+      "mainClass": "vn.vku.classroomcontrol.server.controller.ServerApp",
+      "projectName": "class-controll",
+      "env": {
+        "GEMINI_API_KEY": "AIzaSyCoOSR-mb_pC7BB17rYpMJqdo3pj67jvgE"
+      }
+    }
+  ]
+}

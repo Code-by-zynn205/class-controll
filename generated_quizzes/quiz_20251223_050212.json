@@ -1,0 +1,247 @@
+```json
+{
+  "title": "Trắc nghiệm Chương 1: Chủ nghĩa duy vật biện chứng",
+  "questions": [
+    {
+      "id": 1,
+      "question": "Theo quan điểm của triết học Mác-Lênin, triết học được định nghĩa là gì?",
+      "choices": [
+        "Là hệ thống các quy tắc ứng xử trong xã hội.",
+        "Là hệ thống tri thức lý luận chung nhất về thế giới, con người và vị trí của con người trong thế giới đó.",
+        "Là tập hợp các kinh nghiệm sống được đúc kết qua nhiều thế hệ.",
+        "Là môn khoa học nghiên cứu về các hiện tượng tự nhiên."
+      ],
+      "answerIndex": 1,
+      "explain": "Triết học là hệ thống tri thức lý luận chung nhất về thế giới, con người và vị trí của con người trong thế giới đó."
+    },
+    {
+      "id": 2,
+      "question": "Triết học ra đời khi có đủ những điều kiện nào sau đây?",
+      "choices": [
+        "Con người bắt đầu biết sử dụng công cụ lao động.",
+        "Tư duy của con người đạt tới mức trừu tượng hóa và trong xã hội có sự phân chia giữa lao động chân tay và lao động trí óc.",
+        "Xã hội xuất hiện các tôn giáo lớn.",
+        "Con người bắt đầu biết ghi chép lại lịch sử."
+      ],
+      "answerIndex": 1,
+      "explain": "Triết học chỉ ra đời khi có đủ 2 điều kiện: tư duy của con người phải đạt tới mức trừu tượng hóa và trong xã hội phải có sự phân chia giữa lao động chân tay và lao động trí óc."
+    },
+    {
+      "id": 3,
+      "question": "Theo Ph. Ăng-ghen, vấn đề cơ bản lớn của mọi triết học, đặc biệt là triết học hiện đại, là gì?",
+      "choices": [
+        "Mối quan hệ giữa con người và tự nhiên.",
+        "Mối quan hệ giữa vật chất và ý thức.",
+        "Mối quan hệ giữa cá nhân và xã hội.",
+        "Mối quan hệ giữa lý luận và thực tiễn."
+      ],
+      "answerIndex": 1,
+      "explain": "Theo Ăng-ghen, có 1 vấn đề cơ bản của triết học là mối quan hệ giữa vật chất và ý thức."
+    },
+    {
+      "id": 4,
+      "question": "Mặt thứ nhất của vấn đề cơ bản của triết học trả lời cho câu hỏi nào?",
+      "choices": [
+        "Con người có khả năng nhận thức được thế giới hay không?",
+        "Vật chất với ý thức cái nào có trước và quyết định cái nào?",
+        "Mục đích của cuộc sống là gì?",
+        "Xã hội phát triển theo quy luật nào?"
+      ],
+      "answerIndex": 1,
+      "explain": "Mặt thứ nhất trả lời cho câu hỏi vật chất với ý thức cái nào có trước và quyết định cái nào."
+    },
+    {
+      "id": 5,
+      "question": "Quan điểm cho rằng vật chất có trước và quyết định ý thức hình thành nên trường phái triết học nào?",
+      "choices": [
+        "Chủ nghĩa duy tâm.",
+        "Chủ nghĩa duy vật.",
+        "Triết học nhị nguyên.",
+        "Thuyết khả tri luận."
+      ],
+      "answerIndex": 1,
+      "explain": "Các quan điểm cho rằng vật chất có trước và quyết định ý thức hình thành nên chủ nghĩa duy vật."
+    },
+    {
+      "id": 6,
+      "question": "Mặt thứ hai của vấn đề cơ bản của triết học trả lời cho câu hỏi nào?",
+      "choices": [
+        "Vật chất với ý thức cái nào có trước và quyết định cái nào?",
+        "Con người có khả năng nhận thức được thế giới hay không?",
+        "Giá trị của cuộc sống nằm ở đâu?",
+        "Vai trò của lao động trong sự phát triển của xã hội."
+      ],
+      "answerIndex": 1,
+      "explain": "Mặt thứ hai trả lời cho câu hỏi con người có khả năng nhận thức được thế giới hay không."
+    },
+    {
+      "id": 7,
+      "question": "Thuyết khả tri luận khẳng định điều gì?",
+      "choices": [
+        "Con người không có khả năng nhận thức được thế giới.",
+        "Con người có khả năng nhận thức được thế giới.",
+        "Con người vừa nhận thức được vừa không nhận thức được thế giới.",
+        "Con người chỉ có thể nhận thức được một phần nhỏ của thế giới."
+      ],
+      "answerIndex": 1,
+      "explain": "Các quan điểm cho rằng con người có khả năng nhận thức được thế giới hình thành nên thuyết khả tri luận."
+    },
+    {
+      "id": 8,
+      "question": "Nguồn gốc nhận thức của chủ nghĩa duy tâm là gì?",
+      "choices": [
+        "Sự phát triển vượt bậc của khoa học tự nhiên.",
+        "Chưa hiểu biết đầy đủ giai đoạn của quá trình nhận thức.",
+        "Lợi ích và cuộc đấu tranh của các giai cấp tiến bộ.",
+        "Sự gia tăng vai trò của lao động chân tay."
+      ],
+      "answerIndex": 1,
+      "explain": "Nguồn gốc nhận thức của chủ nghĩa duy tâm là chưa hiểu biết đầy đủ giai đoạn của quá trình nhận thức."
+    },
+    {
+      "id": 9,
+      "question": "Hình thức chủ nghĩa duy tâm nào cho rằng có một thực thể tinh thần tối cao nằm bên ngoài con người, không phụ thuộc vào ý thức cảm giác của con người?",
+      "choices": [
+        "Chủ nghĩa duy tâm chủ quan.",
+        "Chủ nghĩa duy tâm khách quan.",
+        "Chủ nghĩa duy vật chất phác.",
+        "Chủ nghĩa duy vật siêu hình."
+      ],
+      "answerIndex": 1,
+      "explain": "Chủ nghĩa duy tâm khách quan cho rằng có một thực thể tinh thần tối cao nằm bên ngoài con người không phụ thuộc vào ý thức cảm giác."
+    },
+    {
+      "id": 10,
+      "question": "Đặc điểm nổi bật của chủ nghĩa duy vật 'chất phác', 'mộc mạc' thời cổ đại là gì?",
+      "choices": [
+        "Coi thế giới là tổng thể các sự vật hiện tượng tĩnh lặng, không vận động.",
+        "Xây dựng trên cơ sở khoa học hiện đại.",
+        "Ngây thơ, chất phác, cảm tính, phỏng đoán, không có cơ sở khoa học.",
+        "Đồng nhất vật chất với kim loại."
+      ],
+      "answerIndex": 2,
+      "explain": "Đặc điểm của CNDV “chất phác”, “mộc mạc\" thời cổ đại là ngây thơ, chất phác, cảm tính, phỏng đoán, không có cơ sở khoa học."
+    },
+    {
+      "id": 11,
+      "question": "Chủ nghĩa duy vật siêu hình ra đời vào thế kỷ nào và có đặc điểm gì?",
+      "choices": [
+        "Thế kỷ V TCN, ngây thơ, chất phác.",
+        "Thế kỷ XIX-XX, do Mác-Ăngghen-Lênin sáng lập.",
+        "Thế kỷ XVII-XVIII, coi thế giới là tổng thể các sự vật hiện tượng tồn tại trong trạng thái tĩnh lặng, không vận động phát triển, không có mối liên hệ với nhau.",
+        "Thế kỷ XX, đồng nhất vật chất với năng lượng."
+      ],
+      "answerIndex": 2,
+      "explain": "CNDV siêu hình ra đời thế kỷ XVII-XVIII, đặc điểm: coi thế giới là tổng thể các sự vật hiện tượng tuy nhiên các sự vật hiện tượng tồn tại trong trạng thái tĩnh lặng, không vận động phát triển, không có mối liên hệ với nhau."
+    },
+    {
+      "id": 12,
+      "question": "Chủ nghĩa duy vật biện chứng là hình thức phát triển cao nhất của chủ nghĩa duy vật vì những lý do nào sau đây?",
+      "choices": [
+        "Ra đời sớm nhất, đặt nền móng cho các hình thức sau.",
+        "Kế thừa được cái đi trước, khắc phục hạn chế của cái trước và xây dựng trên cơ sở khoa học.",
+        "Chỉ tập trung nghiên cứu về các hiện tượng vật lý.",
+        "Đồng nhất vật chất với một dạng cụ thể của nó."
+      ],
+      "answerIndex": 1,
+      "explain": "CNDV biện chứng là hình thức phát triển cao nhất vì ra đời sau nên kế thừa được cái đi trước, khắc phục hạn chế của cái trước và xây dựng trên cơ sở khoa học."
+    },
+    {
+      "id": 13,
+      "question": "Theo Lênin, định nghĩa vật chất là gì?",
+      "choices": [
+        "Vật chất là tổng hợp các sự vật, hiện tượng có thể nhìn thấy được.",
+        "Vật chất là một phạm trù triết học dùng để chỉ thực tại khách quan được đem lại cho con người trong cảm giác, được cảm giác của chúng ta chép lại, chụp lại, phản ánh, và tồn tại không lệ thuộc vào cảm giác.",
+        "Vật chất là những gì có khối lượng và chiếm không gian.",
+        "Vật chất là những dạng năng lượng khác nhau trong vũ trụ."
+      ],
+      "answerIndex": 1,
+      "explain": "Lênin đưa ra định nghĩa: “Vật chất là một phạm trù triết học dùng để chỉ thực tại khách quan được đem lại cho con người trong cảm giác, được cảm giác của chúng ta chép lại, chụp lại, phản ánh, và tồn tại không lệ thuộc vào cảm giác.”"
+    },
+    {
+      "id": 14,
+      "question": "Phương thức tồn tại của vật chất là gì?",
+      "choices": [
+        "Đứng im.",
+        "Vận động.",
+        "Không gian.",
+        "Thời gian."
+      ],
+      "answerIndex": 1,
+      "explain": "Phương thức tồn tại của vật chất là vận động."
+    },
+    {
+      "id": 15,
+      "question": "Trong 5 loại vận động cơ bản, loại vận động nào được coi là cao nhất?",
+      "choices": [
+        "Vận động cơ học.",
+        "Vận động vật lý.",
+        "Vận động hóa học.",
+        "Vận động xã hội."
+      ],
+      "answerIndex": 3,
+      "explain": "Vận động xã hội là vận động cao nhất, bao gồm mọi hoạt động xã hội của con người, sự thay thế các hình thức kinh tế - xã hội từ thấp đến cao."
+    },
+    {
+      "id": 16,
+      "question": "Đặc điểm nào sau đây mô tả đúng về thời gian theo chủ nghĩa duy vật biện chứng?",
+      "choices": [
+        "Có 3 chiều thuận nghịch.",
+        "Có 1 chiều từ quá khứ đến tương lai.",
+        "Tồn tại độc lập với vật chất.",
+        "Có tính chủ quan, phụ thuộc vào nhận thức con người."
+      ],
+      "answerIndex": 1,
+      "explain": "Thời gian có 1 chiều từ quá khứ đến tương lai (một chiều)."
+    },
+    {
+      "id": 17,
+      "question": "Tính thống nhất vật chất của thế giới được chủ nghĩa duy vật biện chứng khẳng định dựa trên những cơ sở nào?",
+      "choices": [
+        "Thế giới chỉ có một thực thể tinh thần tối cao.",
+        "Mọi sự vật, hiện tượng trong thế giới đều có mối liên hệ kết quả, thống nhất với nhau, và thế giới vật chất tồn tại vĩnh viễn, vô hạn, vô tận.",
+        "Thế giới vật chất chỉ tồn tại trong cảm giác của con người.",
+        "Thế giới được tạo ra bởi ý chí của một đấng siêu nhiên."
+      ],
+      "answerIndex": 1,
+      "explain": "Chủ nghĩa duy vật biện chứng khẳng định thế giới thống nhất ở tính vật chất vì: chỉ có 1 thế giới tồn tại khách quan là thế giới vật chất; thế giới vật chất tồn tại vĩnh viễn, vô hạn, vô tận, không sinh ra và cũng không mất đi; mọi sự vật, hiện tượng trong thế giới đều có mối liên hệ kết quả, thống nhất với nhau."
+    },
+    {
+      "id": 18,
+      "question": "Nguồn gốc tự nhiên của ý thức bao gồm những yếu tố nào?",
+      "choices": [
+        "Lao động và ngôn ngữ.",
+        "Não người và thế giới khách quan.",
+        "Sự phân chia giai cấp trong xã hội.",
+        "Các tư tưởng tiến bộ và khoa học."
+      ],
+      "answerIndex": 1,
+      "explain": "Nguồn gốc tự nhiên của ý thức là não người và thế giới khách quan."
+    },
+    {
+      "id": 19,
+      "question": "Yếu tố nào được coi là 'vỏ bọc của tư duy ý thức' và xuất hiện trong quá trình lao động của con người?",
+      "choices": [
+        "Công cụ lao động.",
+        "Ngôn ngữ.",
+        "Não bộ.",
+        "Cảm giác."
+      ],
+      "answerIndex": 1,
+      "explain": "Trong quá trình lao động, nảy sinh nhu cầu truyền đạt và giao tiếp =u003e ngôn ngữ xuất hiện =u003e ý thức bộc lộ ra ngoài =u003e ngôn ngữ được coi là vỏ bọc của tư duy ý thức."
+    },
+    {
+      "id": 20,
+      "question": "Theo chủ nghĩa duy vật biện chứng, khi ý thức phản ánh đúng điều kiện vật chất và hiện thực khách quan thì sẽ có tác động như thế nào?",
+      "choices": [
+        "Kìm hãm đối tượng và vật chất phát triển.",
+        "Không có tác động đáng kể.",
+        "Thúc đẩy đối tượng và vật chất phát triển.",
+        "Làm thay đổi bản chất của vật chất."
+      ],
+      "answerIndex": 2,
+      "explain": "Nếu ý thức phản ánh đúng điều kiện vật chất và hiện thực khách quan thì thúc đẩy đối tượng và vật chất phát triển. Ngược lại thì kìm hãm đối tượng vật chất phát triển."
+    }
+  ]
+}
+```

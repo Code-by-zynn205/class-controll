@@ -41,4 +41,11 @@ public class RemoteClientImpl extends UnicastRemoteObject implements RemoteClien
         System.out.println("✅ [RemoteClientImpl] receiveChat() FROM=" + from + " MSG=" + msg);
         SwingUtilities.invokeLater(() -> controller.onChatFromTeacher(from, msg));
     }
+
+    // ✅ NEW: nhận đề thi từ giáo viên
+    @Override
+    public void receiveExam(String quizJson) throws RemoteException {
+        System.out.println("✅ [RemoteClientImpl] receiveExam() LEN=" + (quizJson == null ? 0 : quizJson.length()));
+        SwingUtilities.invokeLater(() -> controller.onReceiveExam(quizJson));
+    }
 }

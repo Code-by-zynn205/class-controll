@@ -1,9 +1,14 @@
 package vn.vku.classroomcontrol.client;
 
+import com.google.gson.*;
+import com.google.gson.stream.JsonReader;
+
 import javax.swing.*;
 import java.awt.*;
+import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
+import java.util.*;
 import java.util.List;
 
 public class ClientMainFrame extends JFrame implements ClientController.ClientUI {
@@ -29,7 +34,7 @@ public class ClientMainFrame extends JFrame implements ClientController.ClientUI
     private JTextField msgInput;
     private JButton btnSend;
 
-    // ===== Top buttons (để enable/disable) =====
+    // ===== Top buttons =====
     private JButton btnHome, btnMessages, btnExam, btnConnect, btnLogout;
 
     // ===== Local history file =====
@@ -48,8 +53,11 @@ public class ClientMainFrame extends JFrame implements ClientController.ClientUI
     // ===== State =====
     private boolean isOnMessagesPage = false;
     private boolean isLoadingHistory = false;
-
     private volatile boolean isConnected = false;
+
+    // ===== EXAM STATE =====
+    private volatile String currentExamJson = null;
+    private ExamPanel examPanel;
 
     public ClientMainFrame() {
         super("Classroom - Client");
@@ -89,18 +97,13 @@ public class ClientMainFrame extends JFrame implements ClientController.ClientUI
         JPanel topRight = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         topRight.setOpaque(false);
 
-        //  giữ reference để setEnabled
         btnHome     = createTopButton("Home");
         btnMessages = createTopButton("Tin nhắn");
         btnExam     = createTopButton("Làm bài thi");
         btnConnect  = createTopButton("Connect");
         btnLogout   = createTopButton("Đăng xuất");
 
-        //  chặn thao tác nếu chưa connect
-        btnHome.addActionListener(e -> {
-            if (!isConnected) { showNeedConnect(); return; }
-            showHome();
-        });
+        btnHome.addActionListener(e -> { if (!isConnected) { showNeedConnect(); return; } showHome(); });
 
         btnMessages.addActionListener(e -> {
             if (!isConnected) { showNeedConnect(); return; }
@@ -135,7 +138,7 @@ public class ClientMainFrame extends JFrame implements ClientController.ClientUI
         content.setBackground(BG);
         content.add(createHomePageEmpty(), PAGE_HOME);
         content.add(createMessagesPageMessenger(), PAGE_MSG);
-        content.add(createExamPageWhite(), PAGE_EXAM);
+        content.add(createExamPage(), PAGE_EXAM);
         root.add(content, BorderLayout.CENTER);
 
         // ===== LOCK OVERLAY =====
@@ -143,8 +146,6 @@ public class ClientMainFrame extends JFrame implements ClientController.ClientUI
         lockPanel.setVisible(false);
 
         showHome();
-
-        // ✅ start: chưa connect => khóa UI
         setUiConnected(false);
     }
 
@@ -181,14 +182,8 @@ public class ClientMainFrame extends JFrame implements ClientController.ClientUI
         btnSend.setFocusPainted(false);
         btnSend.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-        btnSend.addActionListener(e -> {
-            if (!isConnected) { showNeedConnect(); return; }
-            sendMessageToTeacher();
-        });
-        msgInput.addActionListener(e -> {
-            if (!isConnected) { showNeedConnect(); return; }
-            sendMessageToTeacher();
-        });
+        btnSend.addActionListener(e -> { if (!isConnected) { showNeedConnect(); return; } sendMessageToTeacher(); });
+        msgInput.addActionListener(e -> { if (!isConnected) { showNeedConnect(); return; } sendMessageToTeacher(); });
 
         inputPanel.add(msgInput, BorderLayout.CENTER);
         inputPanel.add(btnSend, BorderLayout.EAST);
@@ -197,7 +192,8 @@ public class ClientMainFrame extends JFrame implements ClientController.ClientUI
         return page;
     }
 
-    private JPanel createExamPageWhite() {
+    // ✅ NEW EXAM PAGE (làm bài thật)
+    private JPanel createExamPage() {
         JPanel page = new JPanel(new BorderLayout(12, 12));
         page.setBackground(WHITE_BG);
         page.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
@@ -207,25 +203,8 @@ public class ClientMainFrame extends JFrame implements ClientController.ClientUI
         header.setFont(new Font("Segoe UI", Font.BOLD, 18));
         page.add(header, BorderLayout.NORTH);
 
-        JTextArea info = new JTextArea();
-        info.setEditable(false);
-        info.setLineWrap(true);
-        info.setWrapStyleWord(true);
-        info.setBackground(new Color(245, 245, 245));
-        info.setForeground(BLACK);
-        info.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        info.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-
-        info.setText(
-                "• Nhấn 'Bắt đầu' để vào chế độ làm bài.\n" +
-                "• Khi đang làm bài, giáo viên có thể khóa/mở khóa.\n" +
-                "• Sau khi xong, nhấn 'Nộp bài'.\n\n" +
-                "⚠ UI demo. Có thể nối đề thi + timer + nộp bài sau."
-        );
-
-        JScrollPane sp = new JScrollPane(info);
-        sp.setBorder(BorderFactory.createLineBorder(new Color(220, 220, 220)));
-        page.add(sp, BorderLayout.CENTER);
+        examPanel = new ExamPanel();
+        page.add(examPanel, BorderLayout.CENTER);
 
         return page;
     }
@@ -252,24 +231,19 @@ public class ClientMainFrame extends JFrame implements ClientController.ClientUI
     private void setUiConnected(boolean connected) {
         this.isConnected = connected;
 
-        // chỉ cho bấm Connect khi chưa connect
         if (btnConnect != null) btnConnect.setEnabled(!connected);
-
         if (btnHome != null) btnHome.setEnabled(connected);
         if (btnMessages != null) btnMessages.setEnabled(connected);
         if (btnExam != null) btnExam.setEnabled(connected);
         if (btnLogout != null) btnLogout.setEnabled(connected);
 
-        // input chat
         if (msgInput != null) msgInput.setEnabled(connected);
         if (btnSend != null) btnSend.setEnabled(connected);
 
-        // Enter không được gửi khi chưa connect
         if (!connected) {
             getRootPane().setDefaultButton(null);
             showHome();
         } else {
-            // nếu đang ở trang MSG thì Enter = gửi
             if (isOnMessagesPage && btnSend != null) getRootPane().setDefaultButton(btnSend);
         }
     }
@@ -286,6 +260,9 @@ public class ClientMainFrame extends JFrame implements ClientController.ClientUI
         isOnMessagesPage = false;
         cardLayout.show(content, PAGE_EXAM);
         getRootPane().setDefaultButton(null);
+
+        // nếu chưa có đề
+        if (examPanel != null) examPanel.showNoExam();
     }
 
     private void openMessagesPage() {
@@ -340,6 +317,9 @@ public class ClientMainFrame extends JFrame implements ClientController.ClientUI
         statusLabel.setText("Đã đăng xuất");
         titleLabel.setText("Classroom – Chưa đăng nhập");
         setTitle("Classroom - Client");
+
+        currentExamJson = null;
+        if (examPanel != null) examPanel.showNoExam();
 
         setUiConnected(false);
         showHome();
@@ -455,6 +435,20 @@ public class ClientMainFrame extends JFrame implements ClientController.ClientUI
         });
     }
 
+    // ✅ NEW: nhận đề thi -> chuyển trang EXAM + render
+    @Override
+    public void onReceiveExam(String quizJson) {
+        SwingUtilities.invokeLater(() -> {
+            currentExamJson = quizJson;
+            statusLabel.setText("📄 Đã nhận đề thi!");
+            cardLayout.show(content, PAGE_EXAM);
+
+            if (examPanel != null) {
+                examPanel.loadExam(quizJson);
+            }
+        });
+    }
+
     // ===== UPDATE TITLE =====
     public void updateTitle(String name, String id) {
         SwingUtilities.invokeLater(() -> {
@@ -465,5 +459,320 @@ public class ClientMainFrame extends JFrame implements ClientController.ClientUI
             setTitle("Classroom – " + name + " – " + id);
             titleLabel.setText("Classroom – " + name + " – " + id);
         });
+    }
+    
+
+    // ===================== EXAM PANEL =====================
+
+    private class ExamPanel extends JPanel {
+        private final JLabel lblInfo = new JLabel();
+        private final JPanel questionsWrap = new JPanel();
+        private final JScrollPane scroll;
+        private final JButton btnSubmit = new JButton("Nộp bài");
+
+        private QuizData quiz;
+        private final List<ButtonGroup> groups = new ArrayList<>();
+
+        ExamPanel() {
+            super(new BorderLayout(10, 10));
+            setBackground(WHITE_BG);
+
+            lblInfo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+            lblInfo.setForeground(BLACK);
+
+            questionsWrap.setLayout(new BoxLayout(questionsWrap, BoxLayout.Y_AXIS));
+            questionsWrap.setBackground(WHITE_BG);
+
+            scroll = new JScrollPane(questionsWrap);
+            scroll.setBorder(BorderFactory.createLineBorder(new Color(220, 220, 220)));
+
+            btnSubmit.setFont(new Font("Segoe UI", Font.BOLD, 13));
+            btnSubmit.addActionListener(e -> submit());
+
+            JPanel bottom = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+            bottom.setBackground(WHITE_BG);
+            bottom.add(btnSubmit);
+
+            add(lblInfo, BorderLayout.NORTH);
+            add(scroll, BorderLayout.CENTER);
+            add(bottom, BorderLayout.SOUTH);
+
+            showNoExam();
+        }
+
+        void showNoExam() {
+            lblInfo.setText("Chưa có đề thi. Chờ giáo viên gửi đề...");
+            questionsWrap.removeAll();
+            questionsWrap.add(new JLabel(" "));
+            btnSubmit.setEnabled(false);
+            revalidate();
+            repaint();
+        }
+
+        void loadExam(String raw) {
+            try {
+                this.quiz = QuizParser.parseFlexible(raw);
+                renderQuiz();
+                btnSubmit.setEnabled(true);
+            } catch (Exception ex) {
+                lblInfo.setText("Không thể mở đề: " + ex.getMessage());
+                questionsWrap.removeAll();
+                btnSubmit.setEnabled(false);
+                revalidate();
+                repaint();
+            }
+        }
+
+        private void renderQuiz() {
+            groups.clear();
+            questionsWrap.removeAll();
+
+            lblInfo.setText("📌 " + (quiz.title == null ? "Đề thi trắc nghiệm" : quiz.title) + " — Số câu: " + quiz.questions.size());
+
+            int i = 1;
+            for (Question q : quiz.questions) {
+                JPanel block = new JPanel();
+                block.setBackground(WHITE_BG);
+                block.setLayout(new BoxLayout(block, BoxLayout.Y_AXIS));
+                block.setBorder(BorderFactory.createEmptyBorder(10, 6, 10, 6));
+
+                JLabel qText = new JLabel("<html><b>Câu " + i + ":</b> " + escapeHtml(q.text) + "</html>");
+                qText.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+                qText.setForeground(BLACK);
+
+                block.add(qText);
+                block.add(Box.createVerticalStrut(6));
+
+                ButtonGroup group = new ButtonGroup();
+                groups.add(group);
+
+                for (String key : List.of("A", "B", "C", "D")) {
+                    String opt = q.options.get(key);
+                    if (opt == null) continue;
+
+                    JRadioButton rb = new JRadioButton(key + ". " + opt);
+                    rb.setBackground(WHITE_BG);
+                    rb.setForeground(BLACK);
+                    rb.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+                    rb.setActionCommand(key);
+                    group.add(rb);
+                    block.add(rb);
+                }
+
+                questionsWrap.add(block);
+                questionsWrap.add(new JSeparator());
+                i++;
+            }
+
+            revalidate();
+            repaint();
+            SwingUtilities.invokeLater(() -> scroll.getVerticalScrollBar().setValue(0));
+        }
+
+        private void submit() {
+            if (quiz == null) return;
+
+            int total = quiz.questions.size();
+            int correct = 0;
+
+            for (int i = 0; i < quiz.questions.size(); i++) {
+                Question q = quiz.questions.get(i);
+                ButtonGroup g = groups.get(i);
+                String chosen = (g.getSelection() == null) ? null : g.getSelection().getActionCommand();
+                String ans = q.answer;
+
+                if (chosen != null && ans != null && chosen.equalsIgnoreCase(ans.trim())) {
+                    correct++;
+                }
+            }
+
+            JOptionPane.showMessageDialog(
+            ClientMainFrame.this,
+            "✅ Nộp bài xong!\nĐiểm: " + correct + "/" + total,
+            "Kết quả",
+            JOptionPane.INFORMATION_MESSAGE
+    );
+
+    // ✅ sau khi bấm OK -> về HOME
+    SwingUtilities.invokeLater(() -> {
+        currentExamJson = null;
+        quiz = null;
+        groups.clear();
+        showHome();
+        statusLabel.setText("✅ Đã hoàn thành bài thi");
+        if (examPanel != null) examPanel.showNoExam();
+    });
+}
+
+        private String escapeHtml(String s) {
+            if (s == null) return "";
+            return s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;");
+        }
+    }
+
+    // ===================== QUIZ MODEL + PARSER (client) =====================
+
+    private static class QuizData {
+        String title;
+        List<Question> questions = new ArrayList<>();
+    }
+
+    private static class Question {
+        String text;
+        Map<String, String> options = new LinkedHashMap<>();
+        String answer;   // A/B/C/D
+        String explain;
+    }
+
+    private static class QuizParser {
+
+        static QuizData parseFlexible(String raw) {
+            String json = sanitizeJson(raw);
+
+            JsonReader reader = new JsonReader(new StringReader(json));
+            reader.setLenient(true);
+            JsonElement root = JsonParser.parseReader(reader);
+
+            QuizData quiz = new QuizData();
+
+            if (root.isJsonObject()) {
+                JsonObject obj = root.getAsJsonObject();
+                quiz.title = firstString(obj, "title", "subject", "topic", "name");
+
+                JsonArray arr = firstArray(obj, "questions", "quiz", "items", "data");
+                if (arr != null) {
+                    quiz.questions = parseQuestionsArray(arr);
+                    if (!quiz.questions.isEmpty()) return quiz;
+                }
+            }
+
+            if (root.isJsonArray()) {
+                quiz.questions = parseQuestionsArray(root.getAsJsonArray());
+                return quiz;
+            }
+
+            throw new IllegalArgumentException("JSON không đúng format (không thấy questions).");
+        }
+
+        private static String sanitizeJson(String s) {
+            if (s == null) return "";
+            s = s.replace("\uFEFF", "").trim();
+
+            // remove ```json fences
+            if (s.startsWith("```")) {
+                int firstNewline = s.indexOf('\n');
+                if (firstNewline >= 0) s = s.substring(firstNewline + 1);
+                int lastFence = s.lastIndexOf("```");
+                if (lastFence >= 0) s = s.substring(0, lastFence);
+                s = s.trim();
+            }
+
+            // cut before first { or [
+            int obj = s.indexOf('{');
+            int arr = s.indexOf('[');
+            int start;
+            if (obj >= 0 && arr >= 0) start = Math.min(obj, arr);
+            else start = Math.max(obj, arr);
+            if (start > 0) s = s.substring(start).trim();
+
+            return s;
+        }
+
+        private static List<Question> parseQuestionsArray(JsonArray arr) {
+            List<Question> list = new ArrayList<>();
+            for (JsonElement el : arr) {
+                if (!el.isJsonObject()) continue;
+                JsonObject qObj = el.getAsJsonObject();
+
+                Question q = new Question();
+                q.text = firstString(qObj, "question", "q", "text", "content");
+
+                Map<String, String> opts = new LinkedHashMap<>();
+
+                JsonArray optArr = firstArray(qObj, "choices", "options", "answers");
+                if (optArr != null && optArr.size() >= 2) {
+                    opts.put("A", asString(optArr, 0));
+                    opts.put("B", asString(optArr, 1));
+                    if (optArr.size() > 2) opts.put("C", asString(optArr, 2));
+                    if (optArr.size() > 3) opts.put("D", asString(optArr, 3));
+                } else {
+                    JsonObject optObj = firstObject(qObj, "options", "choices", "answers");
+                    if (optObj != null) {
+                        putIfPresent(opts, "A", optObj, "A", "a", "0");
+                        putIfPresent(opts, "B", optObj, "B", "b", "1");
+                        putIfPresent(opts, "C", optObj, "C", "c", "2");
+                        putIfPresent(opts, "D", optObj, "D", "d", "3");
+                    }
+                }
+
+                q.options = opts;
+
+                q.answer = firstString(qObj, "correctAnswer", "answer", "correct", "key");
+                if ((q.answer == null || q.answer.isBlank()) && qObj.has("answerIndex") && qObj.get("answerIndex").isJsonPrimitive()) {
+                    try {
+                        int idx = qObj.get("answerIndex").getAsInt();
+                        q.answer = switch (idx) {
+                            case 0 -> "A";
+                            case 1 -> "B";
+                            case 2 -> "C";
+                            case 3 -> "D";
+                            default -> null;
+                        };
+                    } catch (Exception ignored) {}
+                }
+
+                q.explain = firstString(qObj, "explain", "explanation", "reason");
+
+                if (q.text != null && !q.text.isBlank() && !q.options.isEmpty()) {
+                    list.add(q);
+                }
+            }
+            return list;
+        }
+
+        private static String asString(JsonArray arr, int idx) {
+            if (idx < 0 || idx >= arr.size()) return null;
+            JsonElement e = arr.get(idx);
+            if (e == null || e.isJsonNull()) return null;
+            if (e.isJsonPrimitive()) return e.getAsString();
+            return e.toString();
+        }
+
+        private static void putIfPresent(Map<String, String> out, String key, JsonObject obj, String... possibleKeys) {
+            for (String k : possibleKeys) {
+                if (obj.has(k) && obj.get(k) != null && obj.get(k).isJsonPrimitive()) {
+                    out.put(key, obj.get(k).getAsString());
+                    return;
+                }
+            }
+        }
+
+        private static String firstString(JsonObject obj, String... keys) {
+            for (String k : keys) {
+                if (obj.has(k) && obj.get(k) != null && obj.get(k).isJsonPrimitive()) {
+                    return obj.get(k).getAsString();
+                }
+            }
+            return null;
+        }
+
+        private static JsonArray firstArray(JsonObject obj, String... keys) {
+            for (String k : keys) {
+                if (obj.has(k) && obj.get(k) != null && obj.get(k).isJsonArray()) {
+                    return obj.get(k).getAsJsonArray();
+                }
+            }
+            return null;
+        }
+        
+
+        private static JsonObject firstObject(JsonObject obj, String... keys) {
+            for (String k : keys) {
+                if (obj.has(k) && obj.get(k) != null && obj.get(k).isJsonObject()) {
+                    return obj.get(k).getAsJsonObject();
+                }
+            }
+            return null;
+        }
     }
 }

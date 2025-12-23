@@ -350,4 +350,21 @@ clientId = clientId.replace("\uFEFF", "").trim();
     private String unescape(String s) {
         return s.replace("\\n", "\n").replace("\\r", "\r");
     }
+ @Override
+public void sendExamToAll(String quizJson) throws RemoteException {
+    // nếu bạn đang lưu danh sách stub ở map clientStubs
+    for (Map.Entry<String, RemoteClient> entry : clientStubs.entrySet()) {
+        String clientId = entry.getKey();
+        RemoteClient stub = entry.getValue();
+
+        try {
+            stub.receiveExam(quizJson); //  gửi đề xuống client
+        } catch (RemoteException e) {
+            // client chết/mất mạng => có thể remove khỏi map
+            System.out.println(" Gửi đề thất bại tới " + clientId + ": " + e.getMessage());
+            // tuỳ bạn: remove luôn
+            // clientStubs.remove(clientId);  // (nếu dùng ConcurrentHashMap thì ok hơn)
+        }
+    }
+}
 }

@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <classpath>
-	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
-	<classpathentry excluding="vn/vku/classroomcontrol/common/util/|vn/vku/classroomcontrol/server/model/" kind="src" path="src"/>
-	<classpathentry kind="src" path="src/vn/vku/classroomcontrol/common/util"/>
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-25"/>
 	<classpathentry kind="src" path="src/vn/vku/classroomcontrol/server/model"/>
+	<classpathentry kind="src" path="src/vn/vku/classroomcontrol/common/util"/>
+	<classpathentry excluding="vn/vku/classroomcontrol/server/model/|vn/vku/classroomcontrol/common/util/" kind="src" path="src"/>
+	<classpathentry kind="lib" path="c:/Users/NHAT VY/Downloads/gson-2.11.0.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

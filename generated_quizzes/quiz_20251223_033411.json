@@ -1,0 +1,247 @@
+```json
+{
+  "title": "Trắc nghiệm Chương 1: Chủ nghĩa duy vật biện chứng",
+  "questions": [
+    {
+      "id": 1,
+      "question": "Theo định nghĩa trong bài, Triết học là gì?",
+      "choices": [
+        "Hệ thống tri thức lý luận chung nhất về thế giới, con người và vị trí của con người trong thế giới đó.",
+        "Khoa học nghiên cứu về các quy luật tự nhiên và xã hội.",
+        "Môn học về lịch sử tư tưởng của nhân loại.",
+        "Sự chiêm nghiệm về cuộc sống và các giá trị đạo đức."
+      ],
+      "answerIndex": 0,
+      "explain": "Triết học là hệ thống tri thức lý luận chung nhất về thế giới, con người và vị trí của con người trong thế giới đó."
+    },
+    {
+      "id": 2,
+      "question": "Triết học chỉ ra đời khi có đủ hai điều kiện nào sau đây?",
+      "choices": [
+        "Tư duy con người đạt tới mức trừu tượng hóa và có sự phân chia lao động chân tay - trí óc.",
+        "Xã hội có giai cấp và nhà nước.",
+        "Con người bắt đầu biết sử dụng công cụ lao động và có ngôn ngữ.",
+        "Khoa học tự nhiên phát triển mạnh mẽ."
+      ],
+      "answerIndex": 0,
+      "explain": "Triết học chỉ ra đời khi tư duy của con người đạt tới mức trừu tượng hóa và trong xã hội có sự phân chia giữa lao động chân tay và lao động trí óc."
+    },
+    {
+      "id": 3,
+      "question": "Theo Ph. Ăng-ghen, vấn đề cơ bản của triết học là gì?",
+      "choices": [
+        "Mối quan hệ giữa con người và tự nhiên.",
+        "Mối quan hệ giữa vật chất và ý thức.",
+        "Mối quan hệ giữa cá nhân và xã hội.",
+        "Mối quan hệ giữa lý luận và thực tiễn."
+      ],
+      "answerIndex": 1,
+      "explain": "Theo Ăng-ghen, có một vấn đề cơ bản của triết học là mối quan hệ giữa vật chất và ý thức."
+    },
+    {
+      "id": 4,
+      "question": "Mặt thứ nhất của vấn đề cơ bản của triết học trả lời cho câu hỏi nào?",
+      "choices": [
+        "Con người có khả năng nhận thức được thế giới hay không?",
+        "Vật chất và ý thức cái nào có trước và quyết định cái nào?",
+        "Thế giới có thống nhất ở tính vật chất hay không?",
+        "Ý thức có tác động trở lại vật chất hay không?"
+      ],
+      "answerIndex": 1,
+      "explain": "Mặt thứ nhất trả lời cho câu hỏi vật chất với ý thức cái nào có trước và quyết định cái nào."
+    },
+    {
+      "id": 5,
+      "question": "Mặt thứ hai của vấn đề cơ bản của triết học trả lời cho câu hỏi nào?",
+      "choices": [
+        "Con người có khả năng nhận thức được thế giới hay không?",
+        "Vật chất và ý thức cái nào có trước và quyết định cái nào?",
+        "Thế giới có tồn tại khách quan hay không?",
+        "Ý thức có nguồn gốc từ đâu?"
+      ],
+      "answerIndex": 0,
+      "explain": "Mặt thứ hai trả lời cho câu hỏi con người có khả năng nhận thức được thế giới hay không."
+    },
+    {
+      "id": 6,
+      "question": "Quan điểm nào sau đây thuộc về Chủ nghĩa duy vật?",
+      "choices": [
+        "Ý thức có trước và quyết định vật chất.",
+        "Vật chất có trước và quyết định ý thức.",
+        "Vật chất và ý thức cùng tồn tại độc lập.",
+        "Cảm giác, ý thức có trước và quyết định tất cả."
+      ],
+      "answerIndex": 1,
+      "explain": "Các quan điểm cho rằng vật chất có trước và quyết định ý thức hình thành nên chủ nghĩa duy vật."
+    },
+    {
+      "id": 7,
+      "question": "Nguồn gốc nhận thức của chủ nghĩa duy tâm là do đâu?",
+      "choices": [
+        "Sự phát triển của khoa học và các tư tưởng tiến bộ.",
+        "Chưa hiểu biết đầy đủ giai đoạn của quá trình nhận thức.",
+        "Lợi ích và cuộc đấu tranh của các giai cấp tiến bộ.",
+        "Sự gia tăng vai trò của lao động chân tay."
+      ],
+      "answerIndex": 1,
+      "explain": "Nguồn gốc nhận thức của chủ nghĩa duy tâm là do chưa hiểu biết đầy đủ giai đoạn của quá trình nhận thức."
+    },
+    {
+      "id": 8,
+      "question": "Đặc điểm của Chủ nghĩa duy vật 'chất phác', 'mộc mạc' thời cổ đại là gì?",
+      "choices": [
+        "Coi thế giới là tổng thể các sự vật hiện tượng tồn tại trong trạng thái tĩnh lặng.",
+        "Ngày thơ, chất phác, cảm tính, phỏng đoán, không có cơ sở khoa học.",
+        "Được xây dựng trên cơ sở khoa học và kế thừa các thành tựu trước đó.",
+        "Đồng nhất vật chất với kim loại."
+      ],
+      "answerIndex": 1,
+      "explain": "Đặc điểm của CNDV 'chất phác', 'mộc mạc' thời cổ đại là ngày thơ, chất phác, cảm tính, phỏng đoán, không có cơ sở khoa học."
+    },
+    {
+      "id": 9,
+      "question": "Đặc điểm cơ bản của Chủ nghĩa duy vật siêu hình là gì?",
+      "choices": [
+        "Coi thế giới là tổng thể các sự vật hiện tượng tồn tại trong trạng thái tĩnh lặng, không vận động.",
+        "Đồng nhất vật chất với một dạng cụ thể của nó như nước, lửa.",
+        "Khẳng định vật chất và ý thức có mối liên hệ biện chứng.",
+        "Nhấn mạnh vai trò quyết định của ý thức đối với vật chất."
+      ],
+      "answerIndex": 0,
+      "explain": "CNDV siêu hình coi thế giới là tổng thể các sự vật hiện tượng tuy nhiên các sự vật hiện tượng tồn tại trong trạng thái tĩnh lặng, không vận động phát triển, không có mối liên hệ với nhau."
+    },
+    {
+      "id": 10,
+      "question": "Chủ nghĩa duy vật biện chứng ra đời vào thời kỳ nào?",
+      "choices": [
+        "Thế kỷ V trước công nguyên.",
+        "Thế kỷ XVII-XVIII.",
+        "Thế kỷ XIX-XX.",
+        "Thế kỷ XXI."
+      ],
+      "answerIndex": 2,
+      "explain": "Chủ nghĩa duy vật biện chứng ra đời ở thế kỷ XIX-XX."
+    },
+    {
+      "id": 11,
+      "question": "Lý do nào sau đây giải thích vì sao Chủ nghĩa duy vật biện chứng là hình thức phát triển cao nhất của chủ nghĩa duy vật?",
+      "choices": [
+        "Nó ra đời sớm nhất và đặt nền móng cho các hình thức sau.",
+        "Nó chỉ tập trung vào các hiện tượng vật lý mà không quan tâm đến xã hội.",
+        "Nó kế thừa được cái đi trước, khắc phục hạn chế và xây dựng trên cơ sở khoa học.",
+        "Nó đồng nhất vật chất với một dạng cụ thể của nó."
+      ],
+      "answerIndex": 2,
+      "explain": "CNDV biện chứng là hình thức phát triển cao nhất vì ra đời sau nên kế thừa được cái đi trước, khắc phục hạn chế của cái trước và xây dựng trên cơ sở khoa học."
+    },
+    {
+      "id": 12,
+      "question": "Theo V.I. Lênin, định nghĩa vật chất là gì?",
+      "choices": [
+        "Vật chất là một dạng cụ thể của nó như nước, lửa, không khí.",
+        "Vật chất là một phạm trù triết học dùng để chỉ thực tại khách quan được đem lại cho con người trong cảm giác, được cảm giác của chúng ta chép lại, chụp lại, phản ánh, và tồn tại không lệ thuộc vào cảm giác.",
+        "Vật chất là tổng thể các sự vật hiện tượng tồn tại trong trạng thái tĩnh lặng.",
+        "Vật chất là sản phẩm của tinh thần."
+      ],
+      "answerIndex": 1,
+      "explain": "Lênin đưa ra định nghĩa: “Vật chất là một phạm trù triết học dùng để chỉ thực tại khách quan được đem lại cho con người trong cảm giác, được cảm giác của chúng ta chép lại, chụp lại, phản ánh, và tồn tại không lệ thuộc vào cảm giác.”"
+    },
+    {
+      "id": 13,
+      "question": "Phương thức tồn tại của vật chất là gì?",
+      "choices": [
+        "Đứng im.",
+        "Vận động.",
+        "Không gian.",
+        "Thời gian."
+      ],
+      "answerIndex": 1,
+      "explain": "Phương thức tồn tại của vật chất là vận động."
+    },
+    {
+      "id": 14,
+      "question": "Theo chủ nghĩa duy vật biện chứng, có bao nhiêu loại vận động cơ bản?",
+      "choices": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "answerIndex": 2,
+      "explain": "Có 5 loại vận động cơ bản: vận động cơ học, vật lý, hóa học, sinh học, xã hội."
+    },
+    {
+      "id": 15,
+      "question": "Trong triết học duy vật biện chứng, 'đứng im' được hiểu là gì?",
+      "choices": [
+        "Trạng thái tuyệt đối không có bất kỳ sự thay đổi nào.",
+        "Trạng thái đặc biệt của vận động - vận động trong thế cân bằng ổn định.",
+        "Sự vắng mặt hoàn toàn của vận động.",
+        "Một hình thức tồn tại độc lập với vận động."
+      ],
+      "answerIndex": 1,
+      "explain": "Đứng im là trạng thái đặc biệt của vận động - vận động trong thế cân bằng ổn định."
+    },
+    {
+      "id": 16,
+      "question": "Đặc điểm nào sau đây thuộc về không gian theo quan điểm của chủ nghĩa duy vật biện chứng?",
+      "choices": [
+        "Có 1 chiều từ quá khứ đến tương lai.",
+        "Có 3 chiều thuận nghịch (đa chiều).",
+        "Tồn tại độc lập với vật chất.",
+        "Là hữu hạn và tạm thời đối với vật chất nói chung."
+      ],
+      "answerIndex": 1,
+      "explain": "Không gian có 3 chiều thuận nghịch (đa chiều)."
+    },
+    {
+      "id": 17,
+      "question": "Đặc điểm nào sau đây thuộc về thời gian theo quan điểm của chủ nghĩa duy vật biện chứng?",
+      "choices": [
+        "Có 3 chiều thuận nghịch (đa chiều).",
+        "Có 1 chiều từ quá khứ đến tương lai (một chiều).",
+        "Tồn tại độc lập với vật chất.",
+        "Là vĩnh cửu vô hạn đối với vật thể cụ thể."
+      ],
+      "answerIndex": 1,
+      "explain": "Thời gian: có 1 chiều từ quá khứ đến tương lai (một chiều)."
+    },
+    {
+      "id": 18,
+      "question": "Nguồn gốc tự nhiên của ý thức bao gồm những yếu tố nào?",
+      "choices": [
+        "Lao động và ngôn ngữ.",
+        "Não người và thế giới khách quan.",
+        "Sự phân chia giai cấp trong xã hội.",
+        "Các tư tưởng tiến bộ và khoa học."
+      ],
+      "answerIndex": 1,
+      "explain": "Nguồn gốc tự nhiên của ý thức là não người và thế giới khách quan."
+    },
+    {
+      "id": 19,
+      "question": "Nguồn gốc xã hội của ý thức bao gồm những yếu tố nào?",
+      "choices": [
+        "Não người và thế giới khách quan.",
+        "Lao động và ngôn ngữ.",
+        "Các quy luật tự nhiên.",
+        "Sự phát triển của các giác quan."
+      ],
+      "answerIndex": 1,
+      "explain": "Nguồn gốc xã hội của ý thức là lao động và ngôn ngữ."
+    },
+    {
+      "id": 20,
+      "question": "Trong mối quan hệ biện chứng giữa vật chất và ý thức, yếu tố nào có vai trò quyết định?",
+      "choices": [
+        "Ý thức quyết định vật chất.",
+        "Vật chất quyết định ý thức.",
+        "Vật chất và ý thức tồn tại độc lập, không liên quan.",
+        "Cả vật chất và ý thức đều không có vai trò quyết định."
+      ],
+      "answerIndex": 1,
+      "explain": "Vật chất là cái có trước quyết định ý thức."
+    }
+  ]
+}
+```
